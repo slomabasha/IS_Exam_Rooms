@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جدول ومقرات امتحانات الفاينال — قسم IS | حاسبات بني سويف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Top Header (Hidden on Print) -->
+    <header class="app-header no-print">
+      <div class="brand-badge">
+        <span class="badge-dot"></span>
+        <span>جامعة بني سويف — كلية الحاسبات والذكاء الاصطناعي</span>
+      </div>
+      <h1>جدول الامتحانات وأماكن اللجان</h1>
+      <p class="subtitle">
+        الفرقة الثالثة — قسم نظم المعلومات (<strong>IS</strong>) &bull; امتحانات الفاينال الترم الأول 2026 - 2027
+      </p>
+    </header>
+
+    <!-- Search Section (Hidden on Print) -->
+    <section class="search-panel no-print" aria-label="البحث بالكود الجامعي">
+      <form id="searchForm" class="search-form" autocomplete="off">
+        <label for="studentInput" class="search-label">
+          الكود الجامعي (6 أرقام) أو ابحث بالاسم
+        </label>
+        <div class="search-row">
+          <div class="input-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <input
+              id="studentInput"
+              type="text"
+              placeholder="مثال: 240013 أو اكتب اسمك..."
+              aria-label="أدخل الكود الجامعي أو الاسم"
+              spellcheck="false"
+            />
+            <button type="button" id="clearBtn" class="clear-btn hidden" title="مسح" aria-label="مسح البحث">
+              &times;
+            </button>
+            <div id="suggestions" class="suggestions hidden" role="listbox"></div>
+          </div>
+          <button type="submit" class="primary-btn">
+            <span>عرض جدولي</span>
+          </button>
+        </div>
+
+        <div class="search-hints">
+          <span class="hint-text">جرّب مثال:</span>
+          <button type="button" class="chip-btn" data-id="240013">240013</button>
+          <button type="button" class="chip-btn" data-id="240100">240100</button>
+          <button type="button" class="chip-btn" data-id="240232">240232</button>
+          <button type="button" class="chip-btn" data-id="240471">240471</button>
+        </div>
+      </form>
+
+      <div id="errorBanner" class="notice-banner error hidden" role="alert"></div>
+      <div id="infoBanner" class="notice-banner info hidden" role="status"></div>
+    </section>
+
+    <!-- Action Bar (Shown when a student is selected, Hidden on Print) -->
+    <section id="actionBar" class="action-bar no-print hidden" aria-label="أدوات الحفظ والطباعة">
+      <div class="action-left">
+        <label class="toggle-control">
+          <input type="checkbox" id="showSeatToggle" checked />
+          <span class="toggle-track"></span>
+          <span class="toggle-text">إظهار رقم الكشف</span>
+        </label>
+      </div>
+      <div class="action-buttons">
+        <button type="button" id="downloadPdfBtn" class="action-btn pdf-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <path d="M12 18v-6"></path>
+            <path d="M9 15l3 3 3-3"></path>
+          </svg>
+          <span>تحميل PDF</span>
+        </button>
+        <button type="button" id="downloadPngBtn" class="action-btn png-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span>تحميل كصورة PNG</span>
+        </button>
+        <button type="button" id="printBtn" class="action-btn print-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>طباعة</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Spreadsheet Card (Printable / Screenshot Target) -->
+    <main class="sheet-stage">
+      <div id="sheetCard" class="sheet-card" dir="ltr">
+        <!-- Emerald Title Block matching Excel A1:E2 (#0C7B59) -->
+        <div class="sheet-banner">
+          <div class="sheet-title">FINAL EXAMS 2026 - 2027</div>
+          <div id="sheetDept" class="sheet-subtitle">Department: IS</div>
+        </div>
+
+        <!-- Student Identity Bar (visible when student is found) -->
+        <div id="studentBar" class="student-bar hidden">
+          <div class="student-meta-item">
+            <span class="meta-label">STUDENT ID</span>
+            <span id="studentIdVal" class="meta-value code-val">—</span>
+          </div>
+          <div class="student-meta-item name-item" dir="rtl">
+            <span class="meta-label-ar">الاسم:</span>
+            <span id="studentNameVal" class="meta-value-ar">—</span>
+          </div>
+          <div class="student-meta-item count-item">
+            <span class="meta-label">EXAMS</span>
+            <span id="studentExamCount" class="meta-value">6</span>
+          </div>
+        </div>
+
+        <!-- Spreadsheet Table (LTR so EXAM ROOM is on the RIGHT!) -->
+        <div class="table-scroll">
+          <table class="excel-table" aria-label="جدول الامتحانات ومقرات اللجان">
+            <thead>
+              <tr>
+                <th class="col-date">DATE</th>
+                <th class="col-day">DAY</th>
+                <th class="col-time">TIME</th>
+                <th class="col-subject">SUBJECT</th>
+                <th class="col-room">EXAM ROOM</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody">
+              <!-- Populated dynamically by app.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Footer matching Excel Row 11 -->
+        <div class="sheet-footer">
+          <span>Good Luck &nbsp;|&nbsp; FCAI - Level 3</span>
+        </div>
+      </div>
+
+      <p id="screenshotTip" class="screenshot-tip no-print hidden">
+        يمكنك أخذ لقطة شاشة (Screenshot) للجدول مباشرة أو الضغط على <strong>تحميل PDF</strong> أو <strong>تحميل كصورة PNG</strong> لحفظه بجودة عالية.
+      </p>
+    </main>
+
+    <footer class="app-footer no-print">
+      <span>البيانات مطابقة لكشوف اللجان الرسمية (53 صفحة) وجدول قسم IS &bull; يعمل بدون إنترنت</span>
+    </footer>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
